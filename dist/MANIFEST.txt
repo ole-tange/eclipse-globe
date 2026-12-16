@@ -1,0 +1,41 @@
+Eclipse Globe — runtime files (built 2026-12-16T07:31Z by tools/build_dist.sh)
+Entry point: index.html (ES modules + import map; serve the folder over HTTP, relative paths only)
+
+     94099  assets/cities.json
+   1461877  assets/earth-day.jpg
+    356252  assets/earth-night.jpg
+    217808  assets/earth-specular.jpg
+     53240  assets/moon.jpg
+     14287  css/ui.css
+      9525  index.html
+      8974  js/astro/besselian.js
+      6791  js/astro/coords.js
+    111173  js/astro/data/elpmpp02.js
+     25608  js/astro/data/vsop87b-earth.js
+     19575  js/astro/eclipse-search.js
+      7769  js/astro/frames.js
+     26901  js/astro/lunar.js
+      7493  js/astro/moon.js
+      8625  js/astro/sky.js
+     54162  js/astro/solar.js
+      5504  js/astro/sun.js
+     22466  js/astro/time.js
+     23235  js/controls.js
+     31889  js/eclipse-layer.js
+     15263  js/globe.js
+     13968  js/labels.js
+     19436  js/main.js
+      2380  js/pin.js
+     32280  js/skyviews.js
+     11884  js/ui-util.js
+     28754  js/ui.js
+      1486  vendor/addons/lines/Line2.js
+      3479  vendor/addons/lines/LineGeometry.js
+     14529  vendor/addons/lines/LineMaterial.js
+     11477  vendor/addons/lines/LineSegments2.js
+      6893  vendor/addons/lines/LineSegmentsGeometry.js
+      1081  vendor/three-LICENSE
+   1474799  vendor/three.core.js
+    658900  vendor/three.module.js
+
+Files: 36 (+ MANIFEST.txt)   Total: 4863862 bytes (4.64 MB)

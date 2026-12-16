@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eclipse Globe</title>
+<meta name="claude:search" content="An interactive 3D globe showing where and when solar and lunar eclipses are visible, from 2000 BC to AD 3000, computed live in the browser. Step through eclipses, scrub a time slider to watch the shadow move, and click a place to see local contact times. Day and night with city lights, city labels, and Sun and Moon views from the chosen place.">
+<meta name="description" content="Interactive 3D globe of solar and lunar eclipses from 2000 BC to AD 3000, computed live in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23ffcf6a'/%3E%3Ccircle cx='19' cy='14' r='12' fill='%2303050a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/ui.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="globe" aria-label="Globe. Drag to rotate, wheel to zoom, click to select a place."></canvas>
+
+<div id="loading" role="status"><div class="spinner"></div><div>Loading the Earth…</div></div>
+<div id="error"></div>
+
+<!-- eclipse navigation (top left) -->
+<section id="nav" class="panel" aria-label="Eclipse navigation">
+  <header class="nav-head">
+    <span class="app">Eclipse Globe</span>
+    <button id="help-btn" class="icon" type="button" title="Help, controls, legend and credits (H)">?</button>
+    <button id="nav-toggle" class="icon" type="button" title="Collapse / expand" aria-expanded="true">▾</button>
+  </header>
+  <div class="title-row">
+    <button id="prev" class="nb" type="button" title="Previous eclipse (key ,)" aria-label="Previous eclipse">◀</button>
+    <div id="ec-title"><div class="kind" id="ec-kind">—</div><div class="date" id="ec-date"></div></div>
+    <button id="next" class="nb" type="button" title="Next eclipse (key .)" aria-label="Next eclipse">▶</button>
+  </div>
+  <div class="nav-body">
+    <div id="info"></div>
+    <div class="filters">
+      <label class="chip"><input type="checkbox" id="f-solar" checked><span>☀ Solar</span></label>
+      <label class="chip"><input type="checkbox" id="f-lunar" checked><span>☾ Lunar</span></label>
+      <select id="f-kind" title="Which kinds of eclipse Previous / Next and the list step through">
+        <option value="">All kinds</option>
+        <option value="central">Total &amp; annular</option>
+        <option value="total">Total only</option>
+      </select>
+    </div>
+    <form id="goto" autocomplete="off">
+      <input id="goto-input" type="text" inputmode="text" placeholder="Go to year or date: 585 BC, 2024-04-08" aria-label="Go to date">
+      <button type="submit" class="btn">Go</button>
+      <button type="button" class="btn" id="now-btn" title="Current time and the next eclipse">Now</button>
+    </form>
+    <div id="goto-msg" aria-live="polite"></div>
+    <details id="list-wrap" open>
+      <summary>Nearby eclipses</summary>
+      <ol id="ec-list"></ol>
+    </details>
+  </div>
+</section>
+
+<!-- time slider (bottom) -->
+<section id="timebar" class="panel" aria-label="Time">
+  <div class="tb-row">
+    <div class="tb-buttons">
+      <button id="tb-prevc" class="tbb" type="button" title="Previous contact">⏮</button>
+      <button id="tb-back" class="tbb" type="button" title="1 minute back (Shift: 10 min)">−1m</button>
+      <button id="tb-play" class="tbb play" type="button" title="Play / pause (Space)" aria-label="Play">▶</button>
+      <button id="tb-fwd" class="tbb" type="button" title="1 minute forward (Shift: 10 min)">+1m</button>
+      <button id="tb-nextc" class="tbb" type="button" title="Next contact">⏭</button>
+      <select id="tb-speed" title="Animation speed">
+        <option value="1">1 min/s</option>
+        <option value="5" selected>5 min/s</option>
+        <option value="20">20 min/s</option>
+      </select>
+    </div>
+    <div id="tb-time"><b id="tb-ut"></b> <span id="tb-date"></span><span id="tb-local"></span></div>
+    <div id="tb-phase"></div>
+  </div>
+  <div id="tb-track" title="Drag to change the time">
+    <div class="rail"></div>
+    <div id="tb-phases"></div>
+    <div id="tb-marks"></div>
+    <div id="tb-thumb"><div class="knob"></div></div>
+  </div>
+</section>
+
+<!-- selected place -->
+<section id="place" class="panel" hidden aria-label="Selected place">
+  <header><div class="pc-names"><b id="pc-name"></b><span id="pc-sub"></span></div>
+    <button id="pc-close" class="icon" type="button" title="Clear selection (Esc)" aria-label="Close">×</button></header>
+  <div id="pc-body"></div>
+</section>
+
+<div id="tip" hidden></div>
+
+<!-- help overlay -->
+<div id="help" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="help-box">
+    <button id="help-close" class="icon" type="button" title="Close (Esc)" aria-label="Close">×</button>
+    <h1 id="help-title">Eclipse Globe</h1>
+    <p class="lead">Every solar and lunar eclipse from 2000 BC to AD 3000, computed live in your browser from
+      lunar and solar theories — no eclipse tables are downloaded.</p>
+    <div class="help-cols">
+      <section>
+        <h2>Controls</h2>
+        <table class="keys">
+          <tr><td><kbd>,</kbd> <kbd>.</kbd> &nbsp;◀ ▶</td><td>Previous / next eclipse</td></tr>
+          <tr><td><kbd>Space</kbd></td><td>Play / pause the time animation</td></tr>
+          <tr><td>Drag</td><td>Grab and turn the globe</td></tr>
+          <tr><td>Right drag, <kbd>Shift</kbd>+drag</td><td>Rotate (left/right) and tilt (up/down)</td></tr>
+          <tr><td>Wheel, <kbd>+</kbd> <kbd>−</kbd></td><td>Zoom (towards the cursor)</td></tr>
+          <tr><td><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></td><td>Pan</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+arrows, <kbd>Q</kbd> <kbd>E</kbd>, <kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Rotate and tilt the view</td></tr>
+          <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Slide the picture</td></tr>
+          <tr><td>Touch</td><td>One finger grabs, pinch zooms, twist rotates, two fingers up/down tilt</td></tr>
+          <tr><td>Click / tap</td><td>Select a place (or a city name): local circumstances, Sun and Moon views</td></tr>
+          <tr><td>Hover</td><td>Quick preview of a place</td></tr>
+          <tr><td><kbd>H</kbd> <kbd>?</kbd> / <kbd>Esc</kbd></td><td>This help / close</td></tr>
+        </table>
+        <p class="small">“Go to” accepts years and dates: <code>585 BC</code>, <code>-584</code>, <code>AD 790</code>,
+          <code>2024-04-08</code>, <code>8 April 2024</code>. Years are astronomical when negative (0 = 1 BC).
+          Dates before 1582 Oct 15 are Julian. Times are UT; “LMT” is local mean solar time.</p>
+      </section>
+      <section>
+        <h2>Map legend</h2>
+        <ul class="legend">
+          <li><i class="sw band-total"></i>Path of totality (violet edges = limits)</li>
+          <li><i class="sw band-annular"></i>Path of annularity</li>
+          <li><i class="ln" style="--c:#f3e8ff"></i>Central line</li>
+          <li><i class="ln" style="--c:#ffd98a"></i>Limit of the partial eclipse; loops: eclipse begins/ends at sunrise/sunset</li>
+          <li><i class="ln dash" style="--c:#ffcf7a"></i>Magnitude of maximum eclipse 0.2 … 0.8</li>
+          <li><i class="ln dot" style="--c:#ffd98a"></i>Maximum eclipse at sunrise / sunset</li>
+          <li><i class="ring"></i>Point of greatest eclipse</li>
+          <li><i class="ln" style="--c:#ff5a4a"></i><i class="ln" style="--c:#bfd8ff"></i>Moon’s umbra / penumbra now (the ground darkens with the real obscuration)</li>
+          <li class="sep"><i class="sw moonup"></i>Lunar: where the Moon is up now (red tint in totality)</li>
+          <li><i class="ln dash" style="--c:#b9c8e6"></i><i class="ln" style="--c:#ffad5c"></i><i class="ln" style="--c:#ff5f4a"></i>Moonrise/set curves at P1/P4, U1/U4, U2/U3</li>
+          <li><i class="sw hatch"></i>Eclipse in progress at moonrise / moonset</li>
+          <li><i class="sw pin"></i>Selected place; Sun and Moon views on the right</li>
+        </ul>
+      </section>
+    </div>
+    <section>
+      <h2>Accuracy</h2>
+      <p class="small">Checked against NASA’s Five Millennium Canon: all 11,898 solar eclipses −1999…3000 are found, with
+        identical saros numbers and kinds except two sub-arcsecond grazing cases; γ within 0.0005, magnitude within 0.0008;
+        11,633 of 11,634 catalogued lunar eclipses match. Independently against JPL DE421 (Skyfield): greatest eclipse
+        ≤ 0.5 s, point ≤ 0.74 km, central duration ≤ 0.02 s; local contact times ≤ 0.6 s. For ancient dates the limit is
+        ΔT, Earth’s irregular rotation: σ ≈ 1–3 min in the Maya era and 8 min at 585 BC, shown in the panel as
+        a longitude uncertainty. No refraction or lunar limb profile (±1–2 s on contacts).</p>
+      <h2>Credits</h2>
+      <p class="small">Earth: NASA Blue Marble and Black Marble (NASA Earth Observatory / NOAA NGDC), public domain. Moon: NASA
+        SVS CGI Moon Kit (LRO/LROC), public domain. Cities: GeoNames (CC BY 4.0) and Natural Earth (public domain).
+        Rendering: three.js (MIT). Moon: ELP/MPP02, J. Chapront &amp; G. Francou (IMCCE). Sun: VSOP87, P. Bretagnon &amp;
+        G. Francou, series via <i>astronomia</i> (MIT). Precession/nutation ported from ERFA (BSD-3-Clause, from IAU SOFA).
+        ΔT: Espenak &amp; Meeus; Morrison &amp; Stephenson (2004). Verification references: NASA Five Millennium Canon
+        (“Eclipse Predictions by Fred Espenak, NASA’s GSFC”), JPL DE406/DE421.</p>
+    </section>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

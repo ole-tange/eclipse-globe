@@ -1,0 +1,10 @@
+{
+ "sources": {
+  "FiveMillenniumCanonOfSolarEclipsesExtra.json": "db4943d37563cea05e2b916b9e9b302fc2c0ccd21bb7a8bfb07b67721e5e342f",
+  "saros_eclipse-0.1.1-py3-none-any.whl": "eb708fc9dba8ed817bbc1ac764b01da3553ca0f98692c4ac8be16a6e6357a4ef"
+ },
+ "urls": [
+  "https://raw.githubusercontent.com/gmiller123456/FiveMillenniumCanonOfSolarEclipses-Besselian-Elements/master/FiveMillenniumCanonOfSolarEclipsesExtra.json",
+  "https://pypi.org/project/saros-eclipse/0.1.1/"
+ ]
+}

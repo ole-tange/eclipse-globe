@@ -1,0 +1,32 @@
+{
+ "generated": "2026-12-16T03:20:29.074Z",
+ "sections": {
+  "widthOutliers0": [],
+  "widthOutliers1": [],
+  "widthOutliers2": [],
+  "widthOutliers3": [],
+  "widthOutliers4": [],
+  "widthOutliers5": [],
+  "widthOutliers6": [],
+  "solarIndependentFails": 0
+ },
+ "failures": 0,
+ "solarKindMismatches": [
+  {
+   "date": "-1577-3-30",
+   "canon": "P",
+   "ours": "total",
+   "gamma": 1.0107412950652266,
+   "mag": 1.0000944255692534
+  },
+  {
+   "date": "332-3-13",
+   "canon": "A",
+   "ours": "partial",
+   "gamma": 1.0037277809898089,
+   "mag": 0.9776690576432713
+  }
+ ],
+ "lunarKindMismatches": [],
+ "centralMismatches": []
+}
