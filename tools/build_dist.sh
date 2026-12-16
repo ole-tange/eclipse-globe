@@ -17,7 +17,7 @@ cp vendor/three.module.js vendor/three.core.js vendor/three-LICENSE "$DIST/vendo
 cp vendor/addons/lines/{Line2,LineGeometry,LineMaterial,LineSegments2,LineSegmentsGeometry}.js "$DIST/vendor/addons/lines/"
 # textures, Moon image, city list
 mkdir -p "$DIST/assets"
-cp assets/earth-day.jpg assets/earth-night.jpg assets/earth-specular.jpg assets/moon.jpg assets/cities.json "$DIST/assets/"
+cp assets/earth-day.jpg assets/earth-night.jpg assets/earth-day-8k.jpg assets/earth-night-8k.jpg assets/earth-specular.jpg assets/moon.jpg assets/cities.json "$DIST/assets/"
 # manifest: path, bytes; totals
 (
   cd "$DIST"

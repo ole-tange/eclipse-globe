@@ -955,3 +955,10 @@ avoid), `js/skyviews.js` (`setCollapsed(kind, c, {persist})`, `isCollapsed(kind)
   phones an expanded nav + place card hides the sky views until one is closed.
 - The lunar default view favours populated Moon-up regions; contact curves may still sit near the limb.
 - Held-key/animation speed is tied to the 0.1 s frame-dt cap, so on very slow (software-GL) frames playback runs slower than nominal.
+
+## Update — 8K Earth textures
+- `assets/earth-day-8k.jpg` (8192×4096, 2.9 MB) and `assets/earth-night-8k.jpg` (8192×4096, 1.4 MB): Solar System Scope
+  8k_earth_daymap / 8k_earth_nightmap (CC BY 4.0, based on NASA Blue Marble / Black Marble), fetched from a GitHub LFS copy.
+  Night map cleaned with `tools/assets/clean_night.py` (black background, city lights only).
+- `globe.js` shows the 4K maps first, then swaps in the 8K ones when `renderer.capabilities.maxTextureSize >= 8192`
+  (`?hires=0` disables). `globe.hiresReady` resolves true/false.

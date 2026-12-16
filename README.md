@@ -21,4 +21,4 @@ Checked against NASA's Five Millennium Canon (all 11,898 solar eclipses), NASA l
 - Design notes per module: `NOTES.md`.
 
 ## Credits
-NASA Blue Marble, Black Marble and CGI Moon Kit (public domain); GeoNames (CC BY 4.0); Natural Earth (public domain); three.js (MIT); ELP/MPP02 (Chapront & Francou); VSOP87 via astronomia (MIT); ERFA (BSD-3).
+NASA Blue Marble, Black Marble and CGI Moon Kit (public domain); 8K Earth maps by Solar System Scope (CC BY 4.0, night map cleaned to city lights only); GeoNames (CC BY 4.0); Natural Earth (public domain); three.js (MIT); ELP/MPP02 (Chapront & Francou); VSOP87 via astronomia (MIT); ERFA (BSD-3).

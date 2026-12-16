@@ -32,7 +32,7 @@ def data_uri(name, mime):
     with open(os.path.join(src, 'assets', name), 'rb') as f:
         return f'data:{mime};base64,' + base64.b64encode(f.read()).decode()
 
-assets = {n: data_uri(n, 'image/jpeg') for n in ('earth-day.jpg', 'earth-night.jpg', 'earth-specular.jpg', 'moon.jpg')}
+assets = {n: data_uri(n, 'image/jpeg') for n in ('earth-day.jpg', 'earth-night.jpg', 'earth-day-8k.jpg', 'earth-night-8k.jpg', 'earth-specular.jpg', 'moon.jpg')}
 cities = json.load(open(os.path.join(src, 'assets/cities.json')))
 css = open(os.path.join(src, 'css/ui.css')).read()
 js = open(bundle).read()

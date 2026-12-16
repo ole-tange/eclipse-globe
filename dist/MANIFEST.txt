@@ -1,13 +1,15 @@
-Eclipse Globe — runtime files (built 2026-12-16T07:31Z by tools/build_dist.sh)
+Eclipse Globe — runtime files (built 2026-12-16T15:32Z by tools/build_dist.sh)
 Entry point: index.html (ES modules + import map; serve the folder over HTTP, relative paths only)
 
      94099  assets/cities.json
+   2929381  assets/earth-day-8k.jpg
    1461877  assets/earth-day.jpg
+   1359370  assets/earth-night-8k.jpg
     356252  assets/earth-night.jpg
     217808  assets/earth-specular.jpg
      53240  assets/moon.jpg
      14287  css/ui.css
-      9525  index.html
+      9997  index.html
       8974  js/astro/besselian.js
       6791  js/astro/coords.js
     111173  js/astro/data/elpmpp02.js
@@ -22,7 +24,7 @@ Entry point: index.html (ES modules + import map; serve the folder over HTTP, re
      22466  js/astro/time.js
      23235  js/controls.js
      31889  js/eclipse-layer.js
-     15263  js/globe.js
+     16034  js/globe.js
      13968  js/labels.js
      19436  js/main.js
       2380  js/pin.js
@@ -38,4 +40,4 @@ Entry point: index.html (ES modules + import map; serve the folder over HTTP, re
    1474799  vendor/three.core.js
     658900  vendor/three.module.js
 
-Files: 36 (+ MANIFEST.txt)   Total: 4863862 bytes (4.64 MB)
+Files: 38 (+ MANIFEST.txt)   Total: 9153856 bytes (8.73 MB)

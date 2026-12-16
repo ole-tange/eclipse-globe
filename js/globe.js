@@ -271,6 +271,14 @@ export function createGlobe({ renderer, scene, assetBase = 'assets/', segments =
     load('earth-specular.jpg', false).then((t) => { uniforms.specMap.value = t; uniforms.specGain.value = 1.0; onChange(); })
       .catch(() => { /* optional */ }),
   ]);
+  // Sharper 8192×4096 day/night maps, loaded after the 4K ones are showing (only where the GPU can hold them;
+  // ?hires=0 turns this off). The 4K maps stay as the fallback.
+  const wantHires = renderer.capabilities.maxTextureSize >= 8192 &&
+    !(typeof location !== 'undefined' && /[?&]hires=0\b/.test(location.search));
+  const hiresReady = !wantHires ? Promise.resolve(false) : ready.then(() => Promise.all([
+    load('earth-day-8k.jpg', true).then((t) => { const old = uniforms.dayMap.value; uniforms.dayMap.value = t; old?.dispose?.(); onChange(); }),
+    load('earth-night-8k.jpg', true).then((t) => { const old = uniforms.nightMap.value; uniforms.nightMap.value = t; old?.dispose?.(); onChange(); }),
+  ])).then(() => true).catch(() => false);
 
   // --- time / sun
   const state = { jdUT: NaN, deltaT: 0, subsolar: null };
@@ -307,6 +315,7 @@ export function createGlobe({ renderer, scene, assetBase = 'assets/', segments =
   }
 
   return {
+    hiresReady,
     group, mesh, atmosphere, material, uniforms, ready,
     radius: EARTH_RADIUS,
     setTime, setSunDirection, setSunDirectionECEF,
